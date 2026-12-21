@@ -1,0 +1,1193 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Til Olami — Учим языки (UZ / RU / EN)</title>
+  <meta name="theme-color" content="#38bdf8" />
+  <link rel="icon" type="image/jpeg" href="user_uploaded_files/ttl=63d/tool_generated/watermarked_img_8222182737175856726.jpg" />
+  <link rel="apple-touch-icon" href="user_uploaded_files/ttl=63d/tool_generated/watermarked_img_8222182737175856726.jpg" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: linear-gradient(160deg, #e0f2fe 0%, #fef9c3 55%, #fff7ed 100%);
+      min-height: 100vh;
+      margin: 0;
+      color: #1e293b;
+      overflow-x: hidden;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .app-shell {
+      max-width: 520px;
+      margin: 0 auto;
+      min-height: 100vh;
+      background: rgba(255, 255, 255, 0.72);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: 0 20px 60px rgba(14, 116, 144, 0.14);
+      position: relative;
+      padding-bottom: 92px;
+    }
+    @media (min-width: 768px) {
+      body { padding: 16px 0; }
+      .app-shell {
+        min-height: calc(100vh - 32px);
+        border-radius: 32px;
+        border: 4px solid rgba(255, 255, 255, 0.9);
+        overflow: hidden;
+      }
+      .bottom-nav {
+        position: fixed;
+        bottom: 16px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 100%;
+        max-width: 512px;
+        border-radius: 0 0 28px 28px;
+      }
+    }
+    @media (max-width: 767px) {
+      .bottom-nav {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+      }
+    }
+    .word-card {
+      transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.16s ease;
+    }
+    .word-card:active { transform: scale(0.96); }
+    .speaking-pulse {
+      animation: speakPulse 0.7s ease-in-out infinite alternate;
+      box-shadow: 0 0 0 3px #38bdf8, 0 8px 20px rgba(56, 189, 248, 0.35) !important;
+    }
+    @keyframes speakPulse {
+      from { transform: scale(1); }
+      to { transform: scale(1.03); }
+    }
+    .emoji-art {
+      font-size: 3.1rem;
+      line-height: 1;
+      filter: drop-shadow(0 4px 6px rgba(15, 23, 42, 0.12));
+      user-select: none;
+    }
+    .emoji-art-lg {
+      font-size: 5.5rem;
+      line-height: 1;
+      filter: drop-shadow(0 10px 14px rgba(15, 23, 42, 0.16));
+      user-select: none;
+    }
+    .lang-pill {
+      transition: all 0.14s ease;
+    }
+    .lang-pill:active { transform: scale(0.94); }
+    .lang-pill-active {
+      background: #0284c7 !important;
+      color: #fff !important;
+      border-color: #0284c7 !important;
+    }
+    .modal-backdrop {
+      animation: fadeIn 0.18s ease-out;
+    }
+    .modal-sheet {
+      animation: slideUp 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes slideUp { from { opacity: 0; transform: translateY(28px) scale(0.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    .toast-anim {
+      animation: toastIn 0.2s ease-out;
+    }
+    @keyframes toastIn { from { opacity: 0; transform: translate(-50%, 10px); } to { opacity: 1; transform: translate(-50%, 0); } }
+  </style>
+</head>
+<body>
+  <div class="app-shell" id="app">
+    <!-- Top Header -->
+    <header class="sticky top-0 z-20 bg-white/85 backdrop-blur-md border-b border-sky-100 px-4 py-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <button id="iconPreviewBtn" type="button" class="shrink-0 w-11 h-11 rounded-2xl overflow-hidden shadow-md ring-2 ring-sky-200 hover:scale-105 transition" title="Иконка приложения">
+          <img src="user_uploaded_files/ttl=63d/tool_generated/watermarked_img_8222182737175856726.jpg" alt="Til Olami" class="w-full h-full object-cover" />
+        </button>
+        <div class="min-w-0">
+          <h1 class="text-base font-extrabold text-slate-800 leading-tight truncate">Til Olami</h1>
+          <p class="text-[11px] font-medium text-sky-600 truncate">O'zbek · Русский · English</p>
+        </div>
+      </div>
+
+      <!-- Default tap language switcher -->
+      <div class="flex items-center gap-1 bg-sky-50 border border-sky-100 p-1 rounded-xl shrink-0" role="group" aria-label="Язык озвучки">
+        <button type="button" data-default-lang="uz" class="def-lang-btn px-2 py-1 rounded-lg text-[11px] font-bold transition">UZ</button>
+        <button type="button" data-default-lang="ru" class="def-lang-btn px-2 py-1 rounded-lg text-[11px] font-bold transition">RU</button>
+        <button type="button" data-default-lang="en" class="def-lang-btn px-2 py-1 rounded-lg text-[11px] font-bold transition">EN</button>
+      </div>
+    </header>
+
+    <!-- Main View Container -->
+    <main class="px-4 pt-3">
+      <!-- VIEW 1: LEARN CARDS -->
+      <section id="view-learn">
+        <!-- Search & Quick Actions -->
+        <div class="flex items-center gap-2 mb-3">
+          <div class="relative flex-1">
+            <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm">🔍</span>
+            <input id="searchInput" type="search" placeholder="Найти слово: яблоко, olma, apple..."
+              class="w-full pl-9 pr-3 py-2.5 rounded-2xl bg-white border border-sky-100 shadow-sm text-sm font-medium text-slate-700 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-400" />
+          </div>
+          <button id="speedToggleBtn" type="button" class="shrink-0 h-10 px-3 rounded-2xl bg-amber-50 border border-amber-200 text-amber-700 text-xs font-bold flex items-center gap-1 shadow-sm active:scale-95 transition" title="Скорость речи">
+            <span id="speedIcon">🐇</span>
+            <span id="speedLabel">1×</span>
+          </button>
+        </div>
+
+        <!-- Category Chips -->
+        <div id="categoryBar" class="flex gap-2 overflow-x-auto no-scrollbar pb-2 mb-2"></div>
+
+        <!-- Count Row -->
+        <div class="flex items-center justify-between mb-2.5 px-1">
+          <span id="wordsCountLabel" class="text-xs font-semibold text-slate-500"></span>
+          <button id="openAddWordBtn" type="button" class="text-xs font-bold text-sky-600 hover:text-sky-700 bg-sky-50 px-2.5 py-1 rounded-full border border-sky-100 active:scale-95 transition">
+            + Своё слово
+          </button>
+        </div>
+
+        <!-- Words Grid -->
+        <div id="wordsGrid" class="grid grid-cols-2 gap-3 pb-4"></div>
+      </section>
+
+      <!-- VIEW 2: QUIZ GAME -->
+      <section id="view-quiz" class="hidden pb-6">
+        <div class="bg-white rounded-3xl p-4 shadow-sm border border-sky-100 mb-3">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <h2 class="text-base font-extrabold text-slate-800">Угадай слово</h2>
+              <p class="text-xs text-slate-500">Послушай и выбери правильную картинку</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <div class="px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-700 text-xs font-extrabold">
+                ⭐ <span id="quizScore">0</span>
+              </div>
+              <div class="px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-extrabold">
+                🔥 <span id="quizStreak">0</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-1.5 mb-3">
+            <span class="text-xs font-semibold text-slate-500 mr-1">Язык игры:</span>
+            <button type="button" data-quiz-lang="uz" class="quiz-lang-btn px-2.5 py-1 rounded-xl text-xs font-bold border border-slate-200 bg-slate-50">🇺🇿 UZ</button>
+            <button type="button" data-quiz-lang="ru" class="quiz-lang-btn px-2.5 py-1 rounded-xl text-xs font-bold border border-slate-200 bg-slate-50">🇷🇺 RU</button>
+            <button type="button" data-quiz-lang="en" class="quiz-lang-btn px-2.5 py-1 rounded-xl text-xs font-bold border border-slate-200 bg-slate-50">🇬🇧 EN</button>
+          </div>
+
+          <button id="quizSpeakBtn" type="button" class="w-full py-4 rounded-2xl bg-gradient-to-r from-sky-500 to-blue-500 text-white font-extrabold text-base shadow-md flex items-center justify-center gap-2.5 active:scale-95 transition">
+            <span class="text-xl">🔊</span>
+            <span id="quizPromptText">Нажми, чтобы послушать</span>
+          </button>
+          <p id="quizHintWord" class="text-center text-sm font-bold text-slate-400 mt-2 h-5"></p>
+        </div>
+
+        <div id="quizOptions" class="grid grid-cols-2 gap-3"></div>
+        <div id="quizFeedback" class="mt-3 text-center text-sm font-extrabold min-h-[24px]"></div>
+        <button id="quizNextBtn" type="button" class="hidden w-full mt-2 py-3 rounded-2xl bg-emerald-500 text-white font-extrabold text-sm shadow-md active:scale-95 transition">
+          Следующее слово →
+        </button>
+      </section>
+
+      <!-- VIEW 3: FAVORITES & CUSTOM -->
+      <section id="view-saved" class="hidden pb-6">
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <h2 class="text-base font-extrabold text-slate-800">Мои слова</h2>
+            <p class="text-xs text-slate-500">Избранные и добавленные вами слова</p>
+          </div>
+          <button id="savedAddBtn" type="button" class="px-3 py-2 rounded-2xl bg-sky-500 text-white text-xs font-extrabold shadow-sm active:scale-95 transition">
+            + Добавить
+          </button>
+        </div>
+        <div id="savedGrid" class="grid grid-cols-2 gap-3"></div>
+        <div id="savedEmpty" class="hidden bg-white/80 rounded-3xl p-8 text-center border border-sky-100">
+          <div class="text-4xl mb-2">⭐</div>
+          <p class="text-sm font-bold text-slate-700 mb-1">Пока здесь пусто</p>
+          <p class="text-xs text-slate-500">Нажмите звёздочку на любой карточке или добавьте своё слово.</p>
+        </div>
+      </section>
+
+      <!-- VIEW 4: PROGRESS & SETTINGS -->
+      <section id="view-profile" class="hidden pb-6">
+        <div class="bg-white rounded-3xl p-5 shadow-sm border border-sky-100 text-center mb-3">
+          <div class="w-24 h-24 mx-auto rounded-3xl overflow-hidden shadow-lg ring-4 ring-sky-100 mb-3">
+            <img src="user_uploaded_files/ttl=63d/tool_generated/watermarked_img_8222182737175856726.jpg" alt="Иконка приложения Til Olami" class="w-full h-full object-cover" />
+          </div>
+          <h2 class="text-lg font-extrabold text-slate-800">Til Olami</h2>
+          <p class="text-xs text-slate-500 mb-3">Словарь в картинках: O'zbekcha · Русский · English</p>
+          <div class="grid grid-cols-3 gap-2">
+            <div class="bg-sky-50 rounded-2xl p-2.5 border border-sky-100">
+              <div id="statListened" class="text-lg font-extrabold text-sky-600">0</div>
+              <div class="text-[10px] font-bold text-slate-500">Прослушано</div>
+            </div>
+            <div class="bg-amber-50 rounded-2xl p-2.5 border border-amber-100">
+              <div id="statFavorites" class="text-lg font-extrabold text-amber-600">0</div>
+              <div class="text-[10px] font-bold text-slate-500">Избранные</div>
+            </div>
+            <div class="bg-emerald-50 rounded-2xl p-2.5 border border-emerald-100">
+              <div id="statTotalWords" class="text-lg font-extrabold text-emerald-600">0</div>
+              <div class="text-[10px] font-bold text-slate-500">Всего слов</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-3xl p-4 shadow-sm border border-sky-100 space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="text-sm font-bold text-slate-800">Медленная озвучка</p>
+              <p class="text-xs text-slate-500">Для удобного повторения (0.7×)</p>
+            </div>
+            <button id="profileSlowToggle" type="button" class="w-12 h-7 rounded-full bg-slate-200 relative transition">
+              <span id="profileSlowKnob" class="absolute top-1 left-1 w-5 h-5 rounded-full bg-white shadow transition-all"></span>
+            </button>
+          </div>
+
+          <div class="border-t border-slate-100 pt-3">
+            <p class="text-sm font-bold text-slate-800 mb-1">Голос узбекского языка</p>
+            <p id="uzVoiceStatus" class="text-xs text-slate-500"></p>
+          </div>
+
+          <div class="border-t border-slate-100 pt-3">
+            <p class="text-sm font-bold text-slate-800 mb-1">Как установить на смартфон</p>
+            <p class="text-xs text-slate-500 leading-relaxed">
+              Откройте файл в браузере телефона (Chrome или Safari) и нажмите меню → <b>«Добавить на главный экран»</b>. Мультяшная иконка уже настроена!
+            </p>
+          </div>
+
+          <button id="resetProgressBtn" type="button" class="w-full py-2.5 rounded-2xl bg-rose-50 text-rose-600 border border-rose-100 text-xs font-bold active:scale-95 transition">
+            Сбросить прогресс прослушиваний
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Navigation Bar -->
+    <nav class="bottom-nav z-30 bg-white/95 backdrop-blur-md border-t border-sky-100 px-3 py-2 flex items-center justify-around shadow-lg">
+      <button type="button" data-tab="learn" class="nav-btn flex flex-col items-center gap-0.5 px-3 py-1 rounded-2xl transition">
+        <span class="text-xl leading-none">📚</span>
+        <span class="text-[10px] font-bold">Слова</span>
+      </button>
+      <button type="button" data-tab="quiz" class="nav-btn flex flex-col items-center gap-0.5 px-3 py-1 rounded-2xl transition">
+        <span class="text-xl leading-none">🎮</span>
+        <span class="text-[10px] font-bold">Игра</span>
+      </button>
+      <button type="button" data-tab="saved" class="nav-btn flex flex-col items-center gap-0.5 px-3 py-1 rounded-2xl transition">
+        <span class="text-xl leading-none">⭐</span>
+        <span class="text-[10px] font-bold">Мои</span>
+      </button>
+      <button type="button" data-tab="profile" class="nav-btn flex flex-col items-center gap-0.5 px-3 py-1 rounded-2xl transition">
+        <span class="text-xl leading-none">🏆</span>
+        <span class="text-[10px] font-bold">Профиль</span>
+      </button>
+    </nav>
+
+    <!-- Word Detail Modal -->
+    <div id="wordModal" class="hidden fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4 modal-backdrop">
+      <div class="modal-sheet bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl max-h-[92vh] overflow-y-auto">
+        <div class="flex items-center justify-between mb-3">
+          <span id="modalCategoryBadge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-sky-50 text-sky-700 border border-sky-100"></span>
+          <div class="flex items-center gap-2">
+            <button id="modalFavBtn" type="button" class="w-9 h-9 rounded-full bg-slate-50 border border-slate-200 flex items-center justify-center text-lg active:scale-90 transition" title="В избранное">☆</button>
+            <button id="modalCloseBtn" type="button" class="w-9 h-9 rounded-full bg-slate-100 text-slate-600 font-bold text-sm flex items-center justify-center active:scale-90 transition">✕</button>
+          </div>
+        </div>
+
+        <button id="modalArtBtn" type="button" class="w-full py-7 rounded-3xl flex flex-col items-center justify-center gap-2 mb-4 border-2 border-transparent active:scale-95 transition">
+          <span id="modalEmoji" class="emoji-art-lg"></span>
+          <span class="text-xs font-semibold text-slate-500 flex items-center gap-1">🔊 Нажми на картинку</span>
+        </button>
+
+        <div class="space-y-2.5 mb-4">
+          <button id="modalSpeakUz" type="button" class="w-full flex items-center justify-between p-3.5 rounded-2xl bg-sky-50 border border-sky-200 hover:bg-sky-100 active:scale-[0.98] transition">
+            <div class="flex items-center gap-3 text-left">
+              <span class="text-2xl">🇺🇿</span>
+              <div>
+                <div class="text-[11px] font-bold text-sky-600 uppercase">O'zbekcha</div>
+                <div id="modalUzText" class="text-lg font-extrabold text-slate-800"></div>
+              </div>
+            </div>
+            <span class="w-10 h-10 rounded-xl bg-sky-500 text-white flex items-center justify-center text-lg shadow-sm">🔊</span>
+          </button>
+
+          <button id="modalSpeakRu" type="button" class="w-full flex items-center justify-between p-3.5 rounded-2xl bg-rose-50 border border-rose-200 hover:bg-rose-100 active:scale-[0.98] transition">
+            <div class="flex items-center gap-3 text-left">
+              <span class="text-2xl">🇷🇺</span>
+              <div>
+                <div class="text-[11px] font-bold text-rose-600 uppercase">Русский</div>
+                <div id="modalRuText" class="text-lg font-extrabold text-slate-800"></div>
+              </div>
+            </div>
+            <span class="w-10 h-10 rounded-xl bg-rose-500 text-white flex items-center justify-center text-lg shadow-sm">🔊</span>
+          </button>
+
+          <button id="modalSpeakEn" type="button" class="w-full flex items-center justify-between p-3.5 rounded-2xl bg-indigo-50 border border-indigo-200 hover:bg-indigo-100 active:scale-[0.98] transition">
+            <div class="flex items-center gap-3 text-left">
+              <span class="text-2xl">🇬🇧</span>
+              <div>
+                <div class="text-[11px] font-bold text-indigo-600 uppercase">English</div>
+                <div id="modalEnText" class="text-lg font-extrabold text-slate-800"></div>
+              </div>
+            </div>
+            <span class="w-10 h-10 rounded-xl bg-indigo-500 text-white flex items-center justify-center text-lg shadow-sm">🔊</span>
+          </button>
+        </div>
+
+        <button id="modalSpeakAllBtn" type="button" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-400 text-white font-extrabold text-sm shadow-md active:scale-95 transition flex items-center justify-center gap-2">
+          <span>▶️</span> Озвучить все 3 языка подряд
+        </button>
+
+        <div class="flex gap-2 mt-3">
+          <button id="modalPrevBtn" type="button" class="flex-1 py-2.5 rounded-2xl bg-slate-100 text-slate-700 font-bold text-xs active:scale-95 transition">← Предыдущее</button>
+          <button id="modalDeleteCustomBtn" type="button" class="hidden px-3 py-2.5 rounded-2xl bg-rose-50 text-rose-600 font-bold text-xs active:scale-95 transition">Удалить</button>
+          <button id="modalNextBtn" type="button" class="flex-1 py-2.5 rounded-2xl bg-slate-100 text-slate-700 font-bold text-xs active:scale-95 transition">Следующее →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Add Custom Word Modal -->
+    <div id="addWordModal" class="hidden fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4 modal-backdrop">
+      <form id="addWordForm" class="modal-sheet bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-base font-extrabold text-slate-800">Добавить новое слово</h3>
+          <button id="addCloseBtn" type="button" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold text-sm">✕</button>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Эмодзи-картинка</label>
+          <input id="customEmoji" type="text" value="🌟" maxlength="4" class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-2xl text-center focus:outline-none focus:ring-2 focus:ring-sky-400" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-sky-700 mb-1">🇺🇿 O'zbekcha (обязательно)</label>
+          <input id="customUz" type="text" required placeholder="Например: Quyosh" class="w-full px-3 py-2 rounded-xl bg-sky-50/50 border border-sky-200 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-sky-400" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-rose-700 mb-1">🇷🇺 Русский (обязательно)</label>
+          <input id="customRu" type="text" required placeholder="Например: Солнце" class="w-full px-3 py-2 rounded-xl bg-rose-50/50 border border-rose-200 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-rose-400" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-indigo-700 mb-1">🇬🇧 English (обязательно)</label>
+          <input id="customEn" type="text" required placeholder="Например: Sun" class="w-full px-3 py-2 rounded-xl bg-indigo-50/50 border border-indigo-200 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-400" />
+        </div>
+        <button type="submit" class="w-full py-3 rounded-2xl bg-sky-500 text-white font-extrabold text-sm shadow-md active:scale-95 transition">
+          Сохранить слово
+        </button>
+      </form>
+    </div>
+
+    <!-- App Icon Preview Modal -->
+    <div id="iconModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-6 modal-backdrop">
+      <div class="modal-sheet bg-white rounded-3xl p-6 max-w-xs w-full text-center shadow-2xl">
+        <div class="w-40 h-40 mx-auto rounded-[32px] overflow-hidden shadow-xl ring-4 ring-sky-100 mb-4">
+          <img src="user_uploaded_files/ttl=63d/tool_generated/watermarked_img_8222182737175856726.jpg" alt="Мультяшная иконка" class="w-full h-full object-cover" />
+        </div>
+        <h3 class="text-base font-extrabold text-slate-800 mb-1">Иконка приложения</h3>
+        <p class="text-xs text-slate-500 mb-4">Ваше фото превращено в мультяшный значок для Til Olami!</p>
+        <button id="iconModalClose" type="button" class="w-full py-2.5 rounded-2xl bg-sky-500 text-white font-bold text-sm active:scale-95 transition">Отлично!</button>
+      </div>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast" class="hidden fixed bottom-24 left-1/2 -translate-x-1/2 z-50 bg-slate-800/90 text-white text-xs font-bold px-4 py-2 rounded-full shadow-lg toast-anim whitespace-nowrap"></div>
+  </div>
+
+  <script>
+    const CATEGORIES = [
+      { id: 'all', name: 'Все', icon: '🌈', bg: '#f0f9ff' },
+      { id: 'fruits', name: 'Фрукты', icon: '🍎', bg: '#fff1f2' },
+      { id: 'food', name: 'Еда', icon: '🥕', bg: '#fff7ed' },
+      { id: 'animals', name: 'Животные', icon: '🐶', bg: '#fefce8' },
+      { id: 'colors', name: 'Цвета', icon: '🎨', bg: '#faf5ff' },
+      { id: 'numbers', name: 'Числа', icon: '🔢', bg: '#ecfeff' },
+      { id: 'family', name: 'Семья', icon: '👨‍👩‍👧', bg: '#fdf2f8' },
+      { id: 'body', name: 'Тело', icon: '🧍', bg: '#fef2f2' },
+      { id: 'home', name: 'Дом', icon: '🏠', bg: '#f0fdf4' },
+      { id: 'transport', name: 'Транспорт', icon: '🚗', bg: '#eff6ff' },
+      { id: 'nature', name: 'Природа', icon: '🌳', bg: '#f0fdf4' },
+      { id: 'clothes', name: 'Одежда', icon: '👕', bg: '#eef2ff' },
+      { id: 'actions', name: 'Слова', icon: '😊', bg: '#fffbeb' }
+    ];
+
+    const BASE_WORDS = [
+      // Fruits (12)
+      { id: 'w1', cat: 'fruits', e: '🍎', uz: 'Olma', uc: 'Олма', ru: 'Яблоко', en: 'Apple', bg: '#fff1f2' },
+      { id: 'w2', cat: 'fruits', e: '🍌', uz: 'Banan', uc: 'Банан', ru: 'Банан', en: 'Banana', bg: '#fefce8' },
+      { id: 'w3', cat: 'fruits', e: '🍊', uz: 'Apelsin', uc: 'Апельсин', ru: 'Апельсин', en: 'Orange', bg: '#fff7ed' },
+      { id: 'w4', cat: 'fruits', e: '🍓', uz: 'Qulupnay', uc: 'Қулупнай', ru: 'Клубника', en: 'Strawberry', bg: '#fff1f2' },
+      { id: 'w5', cat: 'fruits', e: '🍉', uz: 'Tarvuz', uc: 'Тарвуз', ru: 'Арбуз', en: 'Watermelon', bg: '#f0fdf4' },
+      { id: 'w6', cat: 'fruits', e: '🍇', uz: 'Uzum', uc: 'Узум', ru: 'Виноград', en: 'Grape', bg: '#faf5ff' },
+      { id: 'w7', cat: 'fruits', e: '🍐', uz: 'Nok', uc: 'Нок', ru: 'Груша', en: 'Pear', bg: '#f7fee7' },
+      { id: 'w8', cat: 'fruits', e: '🍑', uz: 'Shaftoli', uc: 'Шафтоли', ru: 'Персик', en: 'Peach', bg: '#fff7ed' },
+      { id: 'w9', cat: 'fruits', e: '🍒', uz: 'Gilos', uc: 'Гилос', ru: 'Черешня', en: 'Cherry', bg: '#fef2f2' },
+      { id: 'w10', cat: 'fruits', e: '🍋', uz: 'Limon', uc: 'Лимон', ru: 'Лимон', en: 'Lemon', bg: '#fefce8' },
+      { id: 'w11', cat: 'fruits', e: '🍍', uz: 'Ananas', uc: 'Ананас', ru: 'Ананас', en: 'Pineapple', bg: '#fefce8' },
+      { id: 'w12', cat: 'fruits', e: '🍈', uz: 'Qovun', uc: 'Қовун', ru: 'Дыня', en: 'Melon', bg: '#f0fdf4' },
+
+      // Food & Vegetables (12)
+      { id: 'w13', cat: 'food', e: '🥕', uz: 'Sabzi', uc: 'Сабзи', ru: 'Морковь', en: 'Carrot', bg: '#fff7ed' },
+      { id: 'w14', cat: 'food', e: '🍅', uz: 'Pomidor', uc: 'Помидор', ru: 'Помидор', en: 'Tomato', bg: '#fef2f2' },
+      { id: 'w15', cat: 'food', e: '🥔', uz: 'Kartoshka', uc: 'Картошка', ru: 'Картофель', en: 'Potato', bg: '#fefce8' },
+      { id: 'w16', cat: 'food', e: '🥒', uz: 'Bodring', uc: 'Бодринг', ru: 'Огурец', en: 'Cucumber', bg: '#f0fdf4' },
+      { id: 'w17', cat: 'food', e: '🍞', uz: 'Non', uc: 'Нон', ru: 'Хлеб', en: 'Bread', bg: '#fffbeb' },
+      { id: 'w18', cat: 'food', e: '🥛', uz: 'Sut', uc: 'Сут', ru: 'Молоко', en: 'Milk', bg: '#f8fafc' },
+      { id: 'w19', cat: 'food', e: '🥚', uz: 'Tuxum', uc: 'Тухум', ru: 'Яйцо', en: 'Egg', bg: '#fefce8' },
+      { id: 'w20', cat: 'food', e: '🧀', uz: 'Pishloq', uc: 'Пишлоқ', ru: 'Сыр', en: 'Cheese', bg: '#fef9c3' },
+      { id: 'w21', cat: 'food', e: '🍚', uz: 'Guruch', uc: 'Гуруч', ru: 'Рис', en: 'Rice', bg: '#f8fafc' },
+      { id: 'w22', cat: 'food', e: '🍲', uz: "Sho'rva", uc: 'Шўрва', ru: 'Суп', en: 'Soup', bg: '#fff7ed' },
+      { id: 'w23', cat: 'food', e: '💧', uz: 'Suv', uc: 'Сув', ru: 'Вода', en: 'Water', bg: '#ecfeff' },
+      { id: 'w24', cat: 'food', e: '🎂', uz: 'Tort', uc: 'Торт', ru: 'Торт', en: 'Cake', bg: '#fdf2f8' },
+
+      // Animals (12)
+      { id: 'w25', cat: 'animals', e: '🐶', uz: 'Kuchuk', uc: 'Кучук', ru: 'Собака', en: 'Dog', bg: '#fffbeb' },
+      { id: 'w26', cat: 'animals', e: '🐱', uz: 'Mushuk', uc: 'Мушук', ru: 'Кошка', en: 'Cat', bg: '#fff7ed' },
+      { id: 'w27', cat: 'animals', e: '🐮', uz: 'Sigir', uc: 'Сигир', ru: 'Корова', en: 'Cow', bg: '#f8fafc' },
+      { id: 'w28', cat: 'animals', e: '🐴', uz: 'Ot', uc: 'От', ru: 'Лошадь', en: 'Horse', bg: '#fef3c7' },
+      { id: 'w29', cat: 'animals', e: '🐑', uz: "Qo'y", uc: 'Қўй', ru: 'Овца', en: 'Sheep', bg: '#f8fafc' },
+      { id: 'w30', cat: 'animals', e: '🦁', uz: 'Sher', uc: 'Шер', ru: 'Лев', en: 'Lion', bg: '#fefce8' },
+      { id: 'w31', cat: 'animals', e: '🐘', uz: 'Fil', uc: 'Фил', ru: 'Слон', en: 'Elephant', bg: '#f1f5f9' },
+      { id: 'w32', cat: 'animals', e: '🐻', uz: 'Ayiq', uc: 'Айиқ', ru: 'Медведь', en: 'Bear', bg: '#fef3c7' },
+      { id: 'w33', cat: 'animals', e: '🐰', uz: 'Quyon', uc: 'Қуён', ru: 'Заяц', en: 'Rabbit', bg: '#fdf2f8' },
+      { id: 'w34', cat: 'animals', e: '🐦', uz: 'Qush', uc: 'Қуш', ru: 'Птица', en: 'Bird', bg: '#ecfeff' },
+      { id: 'w35', cat: 'animals', e: '🐟', uz: 'Baliq', uc: 'Балиқ', ru: 'Рыба', en: 'Fish', bg: '#eff6ff' },
+      { id: 'w36', cat: 'animals', e: '🦋', uz: 'Kapalak', uc: 'Капалак', ru: 'Бабочка', en: 'Butterfly', bg: '#faf5ff' },
+
+      // Colors (10)
+      { id: 'w37', cat: 'colors', e: '🔴', uz: 'Qizil', uc: 'Қизил', ru: 'Красный', en: 'Red', bg: '#fef2f2' },
+      { id: 'w38', cat: 'colors', e: '🔵', uz: "Ko'k", uc: 'Кўк', ru: 'Синий', en: 'Blue', bg: '#eff6ff' },
+      { id: 'w39', cat: 'colors', e: '🟢', uz: 'Yashil', uc: 'Яшил', ru: 'Зелёный', en: 'Green', bg: '#f0fdf4' },
+      { id: 'w40', cat: 'colors', e: '🟡', uz: 'Sariq', uc: 'Сариқ', ru: 'Жёлтый', en: 'Yellow', bg: '#fefce8' },
+      { id: 'w41', cat: 'colors', e: '🟠', uz: "To'q sariq", uc: 'Тўқ сариқ', ru: 'Оранжевый', en: 'Orange', bg: '#fff7ed' },
+      { id: 'w42', cat: 'colors', e: '🟣', uz: 'Binafsha', uc: 'Бинафша', ru: 'Фиолетовый', en: 'Purple', bg: '#faf5ff' },
+      { id: 'w43', cat: 'colors', e: '🩷', uz: 'Pushti', uc: 'Пушти', ru: 'Розовый', en: 'Pink', bg: '#fdf2f8' },
+      { id: 'w44', cat: 'colors', e: '⚪', uz: 'Oq', uc: 'Оқ', ru: 'Белый', en: 'White', bg: '#f8fafc' },
+      { id: 'w45', cat: 'colors', e: '⚫', uz: 'Qora', uc: 'Қора', ru: 'Чёрный', en: 'Black', bg: '#f1f5f9' },
+      { id: 'w46', cat: 'colors', e: '🟤', uz: 'Jigarrang', uc: 'Жигарранг', ru: 'Коричневый', en: 'Brown', bg: '#fef3c7' },
+
+      // Numbers (11)
+      { id: 'w47', cat: 'numbers', e: '0️⃣', uz: 'Nol', uc: 'Нол', ru: 'Ноль', en: 'Zero', bg: '#f1f5f9' },
+      { id: 'w48', cat: 'numbers', e: '1️⃣', uz: 'Bir', uc: 'Бир', ru: 'Один', en: 'One', bg: '#eff6ff' },
+      { id: 'w49', cat: 'numbers', e: '2️⃣', uz: 'Ikki', uc: 'Икки', ru: 'Два', en: 'Two', bg: '#ecfeff' },
+      { id: 'w50', cat: 'numbers', e: '3️⃣', uz: 'Uch', uc: 'Уч', ru: 'Три', en: 'Three', bg: '#f0fdf4' },
+      { id: 'w51', cat: 'numbers', e: '4️⃣', uz: "To'rt", uc: 'Тўрт', ru: 'Четыре', en: 'Four', bg: '#fefce8' },
+      { id: 'w52', cat: 'numbers', e: '5️⃣', uz: 'Besh', uc: 'Беш', ru: 'Пять', en: 'Five', bg: '#fff7ed' },
+      { id: 'w53', cat: 'numbers', e: '6️⃣', uz: 'Olti', uc: 'Олти', ru: 'Шесть', en: 'Six', bg: '#fef2f2' },
+      { id: 'w54', cat: 'numbers', e: '7️⃣', uz: 'Yetti', uc: 'Етти', ru: 'Семь', en: 'Seven', bg: '#faf5ff' },
+      { id: 'w55', cat: 'numbers', e: '8️⃣', uz: 'Sakkiz', uc: 'Саккиз', ru: 'Восемь', en: 'Eight', bg: '#fdf2f8' },
+      { id: 'w56', cat: 'numbers', e: '9️⃣', uz: "To'qqiz", uc: 'Тўққиз', ru: 'Девять', en: 'Nine', bg: '#eef2ff' },
+      { id: 'w57', cat: 'numbers', e: '🔟', uz: "O'n", uc: 'Ўн', ru: 'Десять', en: 'Ten', bg: '#ecfeff' },
+
+      // Family (10)
+      { id: 'w58', cat: 'family', e: '👩', uz: 'Ona', uc: 'Она', ru: 'Мама', en: 'Mother', bg: '#fdf2f8' },
+      { id: 'w59', cat: 'family', e: '👨', uz: 'Ota', uc: 'Ота', ru: 'Папа', en: 'Father', bg: '#eff6ff' },
+      { id: 'w60', cat: 'family', e: '👧', uz: 'Opa / Singil', uc: 'Опа', ru: 'Сестра', en: 'Sister', bg: '#fff1f2' },
+      { id: 'w61', cat: 'family', e: '👦', uz: 'Aka / Uka', uc: 'Ака', ru: 'Брат', en: 'Brother', bg: '#ecfeff' },
+      { id: 'w62', cat: 'family', e: '👶', uz: 'Chaqaloq', uc: 'Чақалоқ', ru: 'Малыш', en: 'Baby', bg: '#fefce8' },
+      { id: 'w63', cat: 'family', e: '👵', uz: 'Buvi', uc: 'Буви', ru: 'Бабушка', en: 'Grandmother', bg: '#faf5ff' },
+      { id: 'w64', cat: 'family', e: '👴', uz: 'Bobo', uc: 'Бобо', ru: 'Дедушка', en: 'Grandfather', bg: '#f1f5f9' },
+      { id: 'w65', cat: 'family', e: '🧑', uz: 'Oila', uc: 'Оила', ru: 'Семья', en: 'Family', bg: '#fff7ed' },
+      { id: 'w66', cat: 'family', e: '🤝', uz: "Do'st", uc: 'Дўст', ru: 'Друг', en: 'Friend', bg: '#f0fdf4' },
+      { id: 'w67', cat: 'family', e: '🧑‍🏫', uz: "O'qituvchi", uc: 'Ўқитувчи', ru: 'Учитель', en: 'Teacher', bg: '#eef2ff' },
+
+      // Body (10)
+      { id: 'w68', cat: 'body', e: '🙂', uz: 'Bosh', uc: 'Бош', ru: 'Голова', en: 'Head', bg: '#fefce8' },
+      { id: 'w69', cat: 'body', e: '👁️', uz: "Ko'z", uc: 'Кўз', ru: 'Глаз', en: 'Eye', bg: '#eff6ff' },
+      { id: 'w70', cat: 'body', e: '👂', uz: 'Quloq', uc: 'Қулоқ', ru: 'Ухо', en: 'Ear', bg: '#fff7ed' },
+      { id: 'w71', cat: 'body', e: '👃', uz: 'Burun', uc: 'Бурун', ru: 'Нос', en: 'Nose', bg: '#fdf2f8' },
+      { id: 'w72', cat: 'body', e: '👄', uz: "Og'iz", uc: 'Оғиз', ru: 'Рот', en: 'Mouth', bg: '#fef2f2' },
+      { id: 'w73', cat: 'body', e: '✋', uz: "Qo'l", uc: 'Қўл', ru: 'Рука', en: 'Hand', bg: '#fffbeb' },
+      { id: 'w74', cat: 'body', e: '🦶', uz: 'Oyoq', uc: 'Оёқ', ru: 'Нога', en: 'Leg', bg: '#fff7ed' },
+      { id: 'w75', cat: 'body', e: '❤️', uz: 'Yurak', uc: 'Юрак', ru: 'Сердце', en: 'Heart', bg: '#fff1f2' },
+      { id: 'w76', cat: 'body', e: '🦷', uz: 'Tish', uc: 'Тиш', ru: 'Зуб', en: 'Tooth', bg: '#f8fafc' },
+      { id: 'w77', cat: 'body', e: '💇', uz: 'Soch', uc: 'Соч', ru: 'Волосы', en: 'Hair', bg: '#faf5ff' },
+
+      // Home & Objects (10)
+      { id: 'w78', cat: 'home', e: '🏠', uz: 'Uy', uc: 'Уй', ru: 'Дом', en: 'House', bg: '#f0fdf4' },
+      { id: 'w79', cat: 'home', e: '🚪', uz: 'Eshik', uc: 'Эшик', ru: 'Дверь', en: 'Door', bg: '#fef3c7' },
+      { id: 'w80', cat: 'home', e: '🪟', uz: 'Deraza', uc: 'Дераза', ru: 'Окно', en: 'Window', bg: '#ecfeff' },
+      { id: 'w81', cat: 'home', e: '🛏️', uz: 'Karavot', uc: 'Каравот', ru: 'Кровать', en: 'Bed', bg: '#eff6ff' },
+      { id: 'w82', cat: 'home', e: '🪑', uz: 'Stul', uc: 'Стул', ru: 'Стул', en: 'Chair', bg: '#fff7ed' },
+      { id: 'w83', cat: 'home', e: '📚', uz: 'Kitob', uc: 'Китоб', ru: 'Книга', en: 'Book', bg: '#eef2ff' },
+      { id: 'w84', cat: 'home', e: '✏️', uz: 'Qalam', uc: 'Қалам', ru: 'Карандаш', en: 'Pencil', bg: '#fefce8' },
+      { id: 'w85', cat: 'home', e: '📱', uz: 'Telefon', uc: 'Телефон', ru: 'Телефон', en: 'Phone', bg: '#f1f5f9' },
+      { id: 'w86', cat: 'home', e: '⚽', uz: "To'p", uc: 'Тўп', ru: 'Мяч', en: 'Ball', bg: '#f8fafc' },
+      { id: 'w87', cat: 'home', e: '⏰', uz: 'Soat', uc: 'Соат', ru: 'Часы', en: 'Clock', bg: '#fef2f2' },
+
+      // Transport (10)
+      { id: 'w88', cat: 'transport', e: '🚗', uz: 'Mashina', uc: 'Машина', ru: 'Машина', en: 'Car', bg: '#fef2f2' },
+      { id: 'w89', cat: 'transport', e: '🚌', uz: 'Avtobus', uc: 'Автобус', ru: 'Автобус', en: 'Bus', bg: '#fefce8' },
+      { id: 'w90', cat: 'transport', e: '🚆', uz: 'Poyezd', uc: 'Поезд', ru: 'Поезд', en: 'Train', bg: '#eff6ff' },
+      { id: 'w91', cat: 'transport', e: '✈️', uz: 'Samolyot', uc: 'Самолёт', ru: 'Самолёт', en: 'Airplane', bg: '#ecfeff' },
+      { id: 'w92', cat: 'transport', e: '🚲', uz: 'Velosiped', uc: 'Велосипед', ru: 'Велосипед', en: 'Bicycle', bg: '#f0fdf4' },
+      { id: 'w93', cat: 'transport', e: '🚢', uz: 'Kema', uc: 'Кема', ru: 'Корабль', en: 'Ship', bg: '#eff6ff' },
+      { id: 'w94', cat: 'transport', e: '🚀', uz: 'Raketa', uc: 'Ракета', ru: 'Ракета', en: 'Rocket', bg: '#faf5ff' },
+      { id: 'w95', cat: 'transport', e: '🚕', uz: 'Taksi', uc: 'Такси', ru: 'Такси', en: 'Taxi', bg: '#fef9c3' },
+      { id: 'w96', cat: 'transport', e: '🚚', uz: 'Yuk mashina', uc: 'Юк машина', ru: 'Грузовик', en: 'Truck', bg: '#fff7ed' },
+      { id: 'w97', cat: 'transport', e: '🚁', uz: 'Vertolyot', uc: 'Вертолёт', ru: 'Вертолёт', en: 'Helicopter', bg: '#ecfeff' },
+
+      // Nature & Weather (10)
+      { id: 'w98', cat: 'nature', e: '☀️', uz: 'Quyosh', uc: 'Қуёш', ru: 'Солнце', en: 'Sun', bg: '#fefce8' },
+      { id: 'w99', cat: 'nature', e: '🌙', uz: 'Oy', uc: 'Ой', ru: 'Луна', en: 'Moon', bg: '#eef2ff' },
+      { id: 'w100', cat: 'nature', e: '⭐', uz: 'Yulduz', uc: 'Юлдуз', ru: 'Звезда', en: 'Star', bg: '#fef9c3' },
+      { id: 'w101', cat: 'nature', e: '☁️', uz: 'Bulut', uc: 'Булут', ru: 'Облако', en: 'Cloud', bg: '#f1f5f9' },
+      { id: 'w102', cat: 'nature', e: '🌧️', uz: "Yomg'ir", uc: 'Ёмғир', ru: 'Дождь', en: 'Rain', bg: '#eff6ff' },
+      { id: 'w103', cat: 'nature', e: '❄️', uz: 'Qor', uc: 'Қор', ru: 'Снег', en: 'Snow', bg: '#ecfeff' },
+      { id: 'w104', cat: 'nature', e: '🌳', uz: 'Daraxt', uc: 'Дарахт', ru: 'Дерево', en: 'Tree', bg: '#f0fdf4' },
+      { id: 'w105', cat: 'nature', e: '🌸', uz: 'Gul', uc: 'Гул', ru: 'Цветок', en: 'Flower', bg: '#fdf2f8' },
+      { id: 'w106', cat: 'nature', e: '⛰️', uz: "Tog'", uc: 'Тоғ', ru: 'Гора', en: 'Mountain', bg: '#f1f5f9' },
+      { id: 'w107', cat: 'nature', e: '🌊', uz: 'Dengiz', uc: 'Денгиз', ru: 'Море', en: 'Sea', bg: '#ecfeff' },
+
+      // Clothes (10)
+      { id: 'w108', cat: 'clothes', e: '👕', uz: 'Futbolka', uc: 'Футболка', ru: 'Футболка', en: 'T-shirt', bg: '#eff6ff' },
+      { id: 'w109', cat: 'clothes', e: '👗', uz: "Ko'ylak", uc: 'Кўйлак', ru: 'Платье', en: 'Dress', bg: '#fdf2f8' },
+      { id: 'w110', cat: 'clothes', e: '👖', uz: 'Shim', uc: 'Шим', ru: 'Брюки', en: 'Pants', bg: '#eef2ff' },
+      { id: 'w111', cat: 'clothes', e: '🧥', uz: 'Kurtka', uc: 'Куртка', ru: 'Куртка', en: 'Jacket', bg: '#fff7ed' },
+      { id: 'w112', cat: 'clothes', e: '👟', uz: 'Poyabzal', uc: 'Поябзал', ru: 'Обувь', en: 'Shoes', bg: '#f0fdf4' },
+      { id: 'w113', cat: 'clothes', e: '🧢', uz: 'Shapka', uc: 'Шапка', ru: 'Шапка', en: 'Cap', bg: '#eff6ff' },
+      { id: 'w114', cat: 'clothes', e: '🧦', uz: 'Paypoq', uc: 'Пайпоқ', ru: 'Носки', en: 'Socks', bg: '#faf5ff' },
+      { id: 'w115', cat: 'clothes', e: '🧣', uz: 'Sharf', uc: 'Шарф', ru: 'Шарф', en: 'Scarf', bg: '#fef2f2' },
+      { id: 'w116', cat: 'clothes', e: '🧤', uz: "Qo'lqop", uc: 'Қўлқоп', ru: 'Перчатки', en: 'Gloves', bg: '#f0fdf4' },
+      { id: 'w117', cat: 'clothes', e: '👓', uz: "Ko'zoynak", uc: 'Кўзойнак', ru: 'Очки', en: 'Glasses', bg: '#f1f5f9' },
+
+      // Everyday Words & Actions (10)
+      { id: 'w118', cat: 'actions', e: '👋', uz: 'Salom', uc: 'Салом', ru: 'Привет', en: 'Hello', bg: '#fffbeb' },
+      { id: 'w119', cat: 'actions', e: '🙏', uz: 'Rahmat', uc: 'Раҳмат', ru: 'Спасибо', en: 'Thank you', bg: '#f0fdf4' },
+      { id: 'w120', cat: 'actions', e: '👍', uz: 'Ha', uc: 'Ҳа', ru: 'Да', en: 'Yes', bg: '#ecfeff' },
+      { id: 'w121', cat: 'actions', e: '👎', uz: "Yo'q", uc: 'Йўқ', ru: 'Нет', en: 'No', bg: '#fef2f2' },
+      { id: 'w122', cat: 'actions', e: '😴', uz: 'Uxlash', uc: 'Ухлаш', ru: 'Спать', en: 'Sleep', bg: '#eef2ff' },
+      { id: 'w123', cat: 'actions', e: '🍽️', uz: 'Yemoq', uc: 'Емоқ', ru: 'Кушать', en: 'Eat', bg: '#fff7ed' },
+      { id: 'w124', cat: 'actions', e: '🥤', uz: 'Ichmoq', uc: 'Ичмоқ', ru: 'Пить', en: 'Drink', bg: '#ecfeff' },
+      { id: 'w125', cat: 'actions', e: '🏃', uz: 'Yugurmoq', uc: 'Югурмоқ', ru: 'Бегать', en: 'Run', bg: '#f0fdf4' },
+      { id: 'w126', cat: 'actions', e: '📖', uz: "O'qimoq", uc: 'Ўқимоқ', ru: 'Читать', en: 'Read', bg: '#faf5ff' },
+      { id: 'w127', cat: 'actions', e: '😊', uz: 'Baxtli', uc: 'Бахтли', ru: 'Счастливый', en: 'Happy', bg: '#fefce8' }
+    ];
+
+    // Safe localStorage wrapper
+    function loadJSON(key, fallback) {
+      try {
+        const v = localStorage.getItem(key);
+        return v ? JSON.parse(v) : fallback;
+      } catch { return fallback; }
+    }
+    function saveJSON(key, val) {
+      try { localStorage.setItem(key, JSON.stringify(val)); } catch {}
+    }
+
+    // App State
+    const state = {
+      tab: 'learn',
+      category: 'all',
+      search: '',
+      defaultLang: loadJSON('til_def_lang', 'ru'),
+      slowMode: loadJSON('til_slow', false),
+      favorites: loadJSON('til_favs', []),
+      customWords: loadJSON('til_custom', []),
+      listenedCount: loadJSON('til_listened', 0),
+      activeWordId: null,
+      quizLang: loadJSON('til_quiz_lang', 'en'),
+      quizScore: 0,
+      quizStreak: 0,
+      quizTarget: null,
+      quizOptions: [],
+      quizAnswered: false,
+      speakingId: null
+    };
+
+    function allWords() {
+      return [...state.customWords, ...BASE_WORDS];
+    }
+
+    function filteredWords() {
+      const q = state.search.trim().toLowerCase();
+      return allWords().filter(w => {
+        const catOk = state.category === 'all' || w.cat === state.category;
+        if (!catOk) return false;
+        if (!q) return true;
+        return (
+          w.uz.toLowerCase().includes(q) ||
+          (w.uc && w.uc.toLowerCase().includes(q)) ||
+          w.ru.toLowerCase().includes(q) ||
+          w.en.toLowerCase().includes(q)
+        );
+      });
+    }
+
+    // Web Audio soft tap chime
+    let audioCtx = null;
+    function playChime(type = 'tap') {
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        const now = audioCtx.currentTime;
+        if (type === 'correct') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(523.25, now);
+          osc.frequency.setValueAtTime(659.25, now + 0.09);
+          osc.frequency.setValueAtTime(783.99, now + 0.18);
+          gain.gain.setValueAtTime(0.14, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+          osc.start(now); osc.stop(now + 0.36);
+        } else if (type === 'wrong') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(280, now);
+          osc.frequency.setValueAtTime(210, now + 0.1);
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+          osc.start(now); osc.stop(now + 0.26);
+        } else {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(660, now);
+          gain.gain.setValueAtTime(0.04, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+          osc.start(now); osc.stop(now + 0.08);
+        }
+      } catch {}
+    }
+
+    // Speech Synthesis with smart Uzbek fallback
+    let cachedVoices = [];
+    function refreshVoices() {
+      try {
+        cachedVoices = window.speechSynthesis ? window.speechSynthesis.getVoices() : [];
+        const hasUz = cachedVoices.some(v => v.lang && v.lang.toLowerCase().startsWith('uz'));
+        const statusEl = document.getElementById('uzVoiceStatus');
+        if (statusEl) {
+          statusEl.textContent = hasUz
+            ? '✅ Встроенный узбекский голос найден на устройстве.'
+            : 'ℹ️ Используется чёткий фонетический резерв (кириллица) для озвучки узбекских слов, чтобы они звучали на любом смартфоне.';
+        }
+      } catch {}
+    }
+    if ('speechSynthesis' in window) {
+      refreshVoices();
+      window.speechSynthesis.onvoiceschanged = refreshVoices;
+    }
+
+    function pickVoice(lang) {
+      const voices = cachedVoices.length ? cachedVoices : (window.speechSynthesis ? window.speechSynthesis.getVoices() : []);
+      if (lang === 'uz') {
+        const uz = voices.find(v => v.lang.toLowerCase().startsWith('uz'));
+        if (uz) return { voice: uz, useCyrillic: false, langCode: uz.lang };
+        const ru = voices.find(v => v.lang.toLowerCase().startsWith('ru'));
+        return { voice: ru || null, useCyrillic: true, langCode: ru ? ru.lang : 'ru-RU' };
+      }
+      if (lang === 'ru') {
+        const ru = voices.find(v => v.lang.toLowerCase().startsWith('ru'));
+        return { voice: ru || null, useCyrillic: false, langCode: ru ? ru.lang : 'ru-RU' };
+      }
+      const en = voices.find(v => v.lang.toLowerCase().startsWith('en-us')) || voices.find(v => v.lang.toLowerCase().startsWith('en'));
+      return { voice: en || null, useCyrillic: false, langCode: en ? en.lang : 'en-US' };
+    }
+
+    function speakWord(word, lang, onDone) {
+      if (!word) return;
+      playChime('tap');
+      state.listenedCount++;
+      saveJSON('til_listened', state.listenedCount);
+
+      if (!('speechSynthesis' in window)) {
+        showToast('Озвучка не поддерживается в этом браузере');
+        if (onDone) onDone();
+        return;
+      }
+
+      try {
+        window.speechSynthesis.cancel();
+        const picked = pickVoice(lang);
+        const rawText = lang === 'uz'
+          ? (picked.useCyrillic && word.uc ? word.uc : word.uz.split('/')[0].trim())
+          : lang === 'ru' ? word.ru : word.en;
+
+        const utter = new SpeechSynthesisUtterance(rawText);
+        utter.lang = picked.langCode;
+        if (picked.voice) utter.voice = picked.voice;
+        utter.rate = state.slowMode ? 0.68 : 0.96;
+        utter.pitch = 1.05;
+
+        state.speakingId = word.id;
+        highlightSpeakingCard(word.id);
+
+        utter.onend = () => {
+          state.speakingId = null;
+          highlightSpeakingCard(null);
+          if (onDone) onDone();
+        };
+        utter.onerror = () => {
+          state.speakingId = null;
+          highlightSpeakingCard(null);
+          if (onDone) onDone();
+        };
+        window.speechSynthesis.speak(utter);
+      } catch {
+        if (onDone) onDone();
+      }
+    }
+
+    function speakAllThree(word) {
+      speakWord(word, 'uz', () => {
+        setTimeout(() => {
+          speakWord(word, 'ru', () => {
+            setTimeout(() => speakWord(word, 'en'), 300);
+          });
+        }, 300);
+      });
+    }
+
+    function highlightSpeakingCard(id) {
+      document.querySelectorAll('.word-card').forEach(el => {
+        el.classList.toggle('speaking-pulse', el.dataset.wordId === id);
+      });
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.add('hidden'), 1800);
+    }
+
+    function toggleFavorite(id) {
+      const idx = state.favorites.indexOf(id);
+      if (idx >= 0) {
+        state.favorites.splice(idx, 1);
+        showToast('Убрано из избранного');
+      } else {
+        state.favorites.push(id);
+        showToast('Добавлено в «Мои слова» ⭐');
+      }
+      saveJSON('til_favs', state.favorites);
+      renderAll();
+      if (state.activeWordId === id) {
+        document.getElementById('modalFavBtn').textContent = state.favorites.includes(id) ? '⭐' : '☆';
+      }
+    }
+
+    // Build a single word card HTML
+    function createWordCardEl(w) {
+      const isFav = state.favorites.includes(w.id);
+      const card = document.createElement('div');
+      card.className = 'word-card bg-white rounded-3xl p-2.5 shadow-sm border border-sky-100/90 flex flex-col justify-between';
+      card.dataset.wordId = w.id;
+
+      // Top picture area (tap = speak default language)
+      const top = document.createElement('button');
+      top.type = 'button';
+      top.className = 'w-full rounded-2xl py-4 flex flex-col items-center justify-center relative active:scale-95 transition';
+      top.style.backgroundColor = w.bg || '#f8fafc';
+      top.innerHTML = `<span class="emoji-art">${w.e}</span>`;
+      top.addEventListener('click', () => {
+        speakWord(w, state.defaultLang);
+      });
+
+      // Favorite star button
+      const favBtn = document.createElement('button');
+      favBtn.type = 'button';
+      favBtn.className = 'absolute top-1.5 right-1.5 w-7 h-7 rounded-full bg-white/85 flex items-center justify-center text-sm shadow-sm active:scale-90 transition';
+      favBtn.textContent = isFav ? '⭐' : '☆';
+      favBtn.title = 'В избранное';
+      favBtn.addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        toggleFavorite(w.id);
+      });
+      top.appendChild(favBtn);
+
+      // Expand/Detail button
+      const infoBtn = document.createElement('button');
+      infoBtn.type = 'button';
+      infoBtn.className = 'absolute top-1.5 left-1.5 w-7 h-7 rounded-full bg-white/85 flex items-center justify-center text-[11px] font-bold text-slate-600 shadow-sm active:scale-90 transition';
+      infoBtn.textContent = '↗';
+      infoBtn.title = 'Открыть карточку';
+      infoBtn.addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        openWordModal(w.id);
+      });
+      top.appendChild(infoBtn);
+
+      card.appendChild(top);
+
+      // 3 language sound buttons right on every card!
+      const btns = document.createElement('div');
+      btns.className = 'mt-2 space-y-1';
+
+      const makeLangBtn = (lang, flag, text, activeBg) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        const isDef = state.defaultLang === lang;
+        b.className = `lang-pill w-full flex items-center justify-between px-2 py-1 rounded-xl text-left text-[11px] font-bold border transition ${
+          isDef ? activeBg : 'bg-slate-50 border-slate-100 text-slate-700 hover:bg-slate-100'
+        }`;
+        b.innerHTML = `<span class="truncate pr-1">${flag} ${text}</span><span class="shrink-0 opacity-70 text-[10px]">🔊</span>`;
+        b.addEventListener('click', () => speakWord(w, lang));
+        return b;
+      };
+
+      btns.appendChild(makeLangBtn('uz', '🇺🇿', w.uz, 'bg-sky-100 border-sky-300 text-sky-900'));
+      btns.appendChild(makeLangBtn('ru', '🇷🇺', w.ru, 'bg-rose-100 border-rose-300 text-rose-900'));
+      btns.appendChild(makeLangBtn('en', '🇬🇧', w.en, 'bg-indigo-100 border-indigo-300 text-indigo-900'));
+
+      card.appendChild(btns);
+      return card;
+    }
+
+    function renderHeader() {
+      document.querySelectorAll('.def-lang-btn').forEach(btn => {
+        const active = btn.dataset.defaultLang === state.defaultLang;
+        btn.classList.toggle('bg-sky-500', active);
+        btn.classList.toggle('text-white', active);
+        btn.classList.toggle('shadow-sm', active);
+        btn.classList.toggle('text-slate-600', !active);
+      });
+      document.getElementById('speedIcon').textContent = state.slowMode ? '🐢' : '🐇';
+      document.getElementById('speedLabel').textContent = state.slowMode ? '0.7×' : '1×';
+      const knob = document.getElementById('profileSlowKnob');
+      const toggle = document.getElementById('profileSlowToggle');
+      if (state.slowMode) {
+        toggle.classList.remove('bg-slate-200');
+        toggle.classList.add('bg-sky-500');
+        knob.style.left = '24px';
+      } else {
+        toggle.classList.add('bg-slate-200');
+        toggle.classList.remove('bg-sky-500');
+        knob.style.left = '4px';
+      }
+    }
+
+    function renderCategories() {
+      const bar = document.getElementById('categoryBar');
+      bar.innerHTML = '';
+      CATEGORIES.forEach(c => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        const active = state.category === c.id;
+        btn.className = `shrink-0 px-3 py-1.5 rounded-2xl text-xs font-bold border flex items-center gap-1.5 transition active:scale-95 ${
+          active
+            ? 'bg-sky-500 border-sky-500 text-white shadow-sm'
+            : 'bg-white border-sky-100 text-slate-700 hover:bg-sky-50'
+        }`;
+        btn.textContent = `${c.icon} ${c.name}`;
+        btn.addEventListener('click', () => {
+          state.category = c.id;
+          renderCategories();
+          renderLearnGrid();
+        });
+        bar.appendChild(btn);
+      });
+    }
+
+    function renderLearnGrid() {
+      const list = filteredWords();
+      const grid = document.getElementById('wordsGrid');
+      grid.innerHTML = '';
+      document.getElementById('wordsCountLabel').textContent = `Слов: ${list.length}`;
+
+      if (!list.length) {
+        grid.innerHTML = `<div class="col-span-2 bg-white/80 rounded-3xl p-8 text-center border border-sky-100">
+          <div class="text-4xl mb-2">🔍</div>
+          <p class="text-sm font-bold text-slate-700">Слово не найдено</p>
+          <p class="text-xs text-slate-500 mt-1">Нажмите «+ Своё слово», чтобы добавить его в словарь!</p>
+        </div>`;
+        return;
+      }
+      list.forEach(w => grid.appendChild(createWordCardEl(w)));
+    }
+
+    function renderSaved() {
+      const savedIds = new Set(state.favorites);
+      const savedList = allWords().filter(w => savedIds.has(w.id) || w.isCustom);
+      const grid = document.getElementById('savedGrid');
+      const empty = document.getElementById('savedEmpty');
+      grid.innerHTML = '';
+      if (!savedList.length) {
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+      savedList.forEach(w => grid.appendChild(createWordCardEl(w)));
+    }
+
+    function renderProfile() {
+      document.getElementById('statListened').textContent = state.listenedCount;
+      document.getElementById('statFavorites').textContent = state.favorites.length;
+      document.getElementById('statTotalWords').textContent = allWords().length;
+    }
+
+    // Word Detail Modal
+    function openWordModal(id) {
+      const list = allWords();
+      const w = list.find(x => x.id === id);
+      if (!w) return;
+      state.activeWordId = id;
+      const cat = CATEGORIES.find(c => c.id === w.cat) || { icon: '✨', name: 'Своё слово' };
+      document.getElementById('modalCategoryBadge').textContent = `${cat.icon} ${cat.name}`;
+      document.getElementById('modalEmoji').textContent = w.e;
+      document.getElementById('modalArtBtn').style.backgroundColor = w.bg || '#f0f9ff';
+      document.getElementById('modalUzText').textContent = w.uz;
+      document.getElementById('modalRuText').textContent = w.ru;
+      document.getElementById('modalEnText').textContent = w.en;
+      document.getElementById('modalFavBtn').textContent = state.favorites.includes(id) ? '⭐' : '☆';
+      document.getElementById('modalDeleteCustomBtn').classList.toggle('hidden', !w.isCustom);
+      document.getElementById('wordModal').classList.remove('hidden');
+      speakWord(w, state.defaultLang);
+    }
+
+    function navigateModal(step) {
+      const list = filteredWords();
+      const pool = list.length ? list : allWords();
+      const idx = pool.findIndex(x => x.id === state.activeWordId);
+      const nextIdx = (idx + step + pool.length) % pool.length;
+      openWordModal(pool[nextIdx].id);
+    }
+
+    // Quiz Mode
+    function newQuizRound() {
+      const pool = allWords();
+      const target = pool[Math.floor(Math.random() * pool.length)];
+      const opts = [target];
+      while (opts.length < 4) {
+        const candidate = pool[Math.floor(Math.random() * pool.length)];
+        if (!opts.some(o => o.id === candidate.id)) opts.push(candidate);
+      }
+      // Shuffle
+      opts.sort(() => Math.random() - 0.5);
+
+      state.quizTarget = target;
+      state.quizOptions = opts;
+      state.quizAnswered = false;
+
+      document.getElementById('quizScore').textContent = state.quizScore;
+      document.getElementById('quizStreak').textContent = state.quizStreak;
+      document.getElementById('quizFeedback').textContent = '';
+      document.getElementById('quizHintWord').textContent = '';
+      document.getElementById('quizNextBtn').classList.add('hidden');
+
+      document.querySelectorAll('.quiz-lang-btn').forEach(btn => {
+        const active = btn.dataset.quizLang === state.quizLang;
+        btn.classList.toggle('bg-sky-500', active);
+        btn.classList.toggle('text-white', active);
+        btn.classList.toggle('border-sky-500', active);
+      });
+
+      const box = document.getElementById('quizOptions');
+      box.innerHTML = '';
+      opts.forEach(o => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'quiz-opt bg-white rounded-3xl py-6 px-3 border-2 border-sky-100 shadow-sm flex flex-col items-center justify-center gap-2 active:scale-95 transition';
+        b.style.backgroundColor = o.bg || '#fff';
+        b.innerHTML = `<span class="emoji-art">${o.e}</span>`;
+        b.dataset.id = o.id;
+        b.addEventListener('click', () => handleQuizChoice(o, b));
+        box.appendChild(b);
+      });
+
+      const langText = state.quizLang === 'uz' ? target.uz : state.quizLang === 'ru' ? target.ru : target.en;
+      document.getElementById('quizHintWord').textContent = langText;
+      speakWord(target, state.quizLang);
+    }
+
+    function handleQuizChoice(chosen, btn) {
+      if (state.quizAnswered) return;
+      state.quizAnswered = true;
+      const correct = chosen.id === state.quizTarget.id;
+      const fb = document.getElementById('quizFeedback');
+
+      document.querySelectorAll('.quiz-opt').forEach(el => {
+        if (el.dataset.id === state.quizTarget.id) {
+          el.classList.remove('border-sky-100');
+          el.classList.add('border-emerald-500', 'ring-2', 'ring-emerald-300');
+        }
+      });
+
+      if (correct) {
+        state.quizScore++;
+        state.quizStreak++;
+        fb.textContent = `🎉 Правильно! ${chosen.uz} · ${chosen.ru} · ${chosen.en}`;
+        fb.className = 'mt-3 text-center text-sm font-extrabold text-emerald-600 min-h-[24px]';
+        playChime('correct');
+        if (typeof confetti === 'function') {
+          confetti({ particleCount: 45, spread: 60, origin: { y: 0.7 } });
+        }
+      } else {
+        state.quizStreak = 0;
+        btn.classList.add('border-rose-500', 'ring-2', 'ring-rose-200');
+        fb.textContent = `Почти! Это: ${state.quizTarget.ru} (${state.quizTarget.en})`;
+        fb.className = 'mt-3 text-center text-sm font-extrabold text-rose-500 min-h-[24px]';
+        playChime('wrong');
+      }
+      document.getElementById('quizScore').textContent = state.quizScore;
+      document.getElementById('quizStreak').textContent = state.quizStreak;
+      document.getElementById('quizNextBtn').classList.remove('hidden');
+    }
+
+    // Tab Navigation
+    function switchTab(tab) {
+      state.tab = tab;
+      ['learn', 'quiz', 'saved', 'profile'].forEach(t => {
+        document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
+      });
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.tab === tab;
+        btn.classList.toggle('text-sky-600', active);
+        btn.classList.toggle('bg-sky-50', active);
+        btn.classList.toggle('text-slate-500', !active);
+      });
+      if (tab === 'quiz' && !state.quizTarget) newQuizRound();
+      if (tab === 'saved') renderSaved();
+      if (tab === 'profile') renderProfile();
+    }
+
+    function renderAll() {
+      renderHeader();
+      renderCategories();
+      renderLearnGrid();
+      if (state.tab === 'saved') renderSaved();
+      if (state.tab === 'profile') renderProfile();
+    }
+
+    // Wire Event Listeners
+    document.querySelectorAll('.def-lang-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.defaultLang = btn.dataset.defaultLang;
+        saveJSON('til_def_lang', state.defaultLang);
+        playChime('tap');
+        renderAll();
+      });
+    });
+
+    document.getElementById('searchInput').addEventListener('input', (e) => {
+      state.search = e.target.value;
+      renderLearnGrid();
+    });
+
+    function toggleSlowMode() {
+      state.slowMode = !state.slowMode;
+      saveJSON('til_slow', state.slowMode);
+      renderHeader();
+      showToast(state.slowMode ? '🐢 Медленный режим (0.7×)' : '🐇 Обычная скорость (1×)');
+    }
+    document.getElementById('speedToggleBtn').addEventListener('click', toggleSlowMode);
+    document.getElementById('profileSlowToggle').addEventListener('click', toggleSlowMode);
+
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    // Quiz Listeners
+    document.querySelectorAll('.quiz-lang-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.quizLang = btn.dataset.quizLang;
+        saveJSON('til_quiz_lang', state.quizLang);
+        newQuizRound();
+      });
+    });
+    document.getElementById('quizSpeakBtn').addEventListener('click', () => {
+      if (state.quizTarget) speakWord(state.quizTarget, state.quizLang);
+    });
+    document.getElementById('quizNextBtn').addEventListener('click', newQuizRound);
+
+    // Word Modal Listeners
+    document.getElementById('modalCloseBtn').addEventListener('click', () => {
+      document.getElementById('wordModal').classList.add('hidden');
+      try { window.speechSynthesis.cancel(); } catch {}
+    });
+    document.getElementById('wordModal').addEventListener('click', (e) => {
+      if (e.target.id === 'wordModal') document.getElementById('wordModal').classList.add('hidden');
+    });
+    const getActiveWord = () => allWords().find(x => x.id === state.activeWordId);
+    document.getElementById('modalArtBtn').addEventListener('click', () => speakWord(getActiveWord(), state.defaultLang));
+    document.getElementById('modalSpeakUz').addEventListener('click', () => speakWord(getActiveWord(), 'uz'));
+    document.getElementById('modalSpeakRu').addEventListener('click', () => speakWord(getActiveWord(), 'ru'));
+    document.getElementById('modalSpeakEn').addEventListener('click', () => speakWord(getActiveWord(), 'en'));
+    document.getElementById('modalSpeakAllBtn').addEventListener('click', () => speakAllThree(getActiveWord()));
+    document.getElementById('modalFavBtn').addEventListener('click', () => {
+      if (state.activeWordId) toggleFavorite(state.activeWordId);
+    });
+    document.getElementById('modalPrevBtn').addEventListener('click', () => navigateModal(-1));
+    document.getElementById('modalNextBtn').addEventListener('click', () => navigateModal(1));
+    document.getElementById('modalDeleteCustomBtn').addEventListener('click', () => {
+      state.customWords = state.customWords.filter(w => w.id !== state.activeWordId);
+      state.favorites = state.favorites.filter(id => id !== state.activeWordId);
+      saveJSON('til_custom', state.customWords);
+      saveJSON('til_favs', state.favorites);
+      document.getElementById('wordModal').classList.add('hidden');
+      showToast('Слово удалено');
+      renderAll();
+    });
+
+    // Add Custom Word Modal
+    function openAddModal() {
+      document.getElementById('addWordModal').classList.remove('hidden');
+    }
+    document.getElementById('openAddWordBtn').addEventListener('click', openAddModal);
+    document.getElementById('savedAddBtn').addEventListener('click', openAddModal);
+    document.getElementById('addCloseBtn').addEventListener('click', () => {
+      document.getElementById('addWordModal').classList.add('hidden');
+    });
+    document.getElementById('addWordForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const emoji = (document.getElementById('customEmoji').value || '🌟').trim();
+      const uz = document.getElementById('customUz').value.trim();
+      const ru = document.getElementById('customRu').value.trim();
+      const en = document.getElementById('customEn').value.trim();
+      if (!uz || !ru || !en) return;
+      const newWord = {
+        id: 'custom_' + Date.now(),
+        cat: 'actions',
+        e: emoji,
+        uz, uc: uz, ru, en,
+        bg: '#f0f9ff',
+        isCustom: true
+      };
+      state.customWords.unshift(newWord);
+      saveJSON('til_custom', state.customWords);
+      document.getElementById('addWordForm').reset();
+      document.getElementById('customEmoji').value = '🌟';
+      document.getElementById('addWordModal').classList.add('hidden');
+      showToast(`Добавлено: ${ru}!`);
+      renderAll();
+      speakWord(newWord, state.defaultLang);
+    });
+
+    // Icon Preview Modal
+    document.getElementById('iconPreviewBtn').addEventListener('click', () => {
+      document.getElementById('iconModal').classList.remove('hidden');
+    });
+    document.getElementById('iconModalClose').addEventListener('click', () => {
+      document.getElementById('iconModal').classList.add('hidden');
+    });
+    document.getElementById('iconModal').addEventListener('click', (e) => {
+      if (e.target.id === 'iconModal') document.getElementById('iconModal').classList.add('hidden');
+    });
+
+    // Reset progress
+    document.getElementById('resetProgressBtn').addEventListener('click', () => {
+      state.listenedCount = 0;
+      state.quizScore = 0;
+      state.quizStreak = 0;
+      saveJSON('til_listened', 0);
+      renderProfile();
+      showToast('Прогресс сброшен');
+    });
+
+    // Init
+    renderAll();
+    switchTab('learn');
+  </script>
+</body>
+</html>
