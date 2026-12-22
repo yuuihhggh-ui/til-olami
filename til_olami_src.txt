@@ -28,9 +28,9 @@
       max-width: 520px;
       margin: 0 auto;
       min-height: 100vh;
-      background: rgba(255, 255, 255, 0.50);
-      backdrop-filter: blur(3px);
-      -webkit-backdrop-filter: blur(3px);
+      background: rgba(255, 255, 255, 0.12);
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
       box-shadow: 0 20px 60px rgba(14, 116, 144, 0.14);
       position: relative;
       padding-bottom: 92px;
@@ -71,12 +71,41 @@
     @keyframes slideUp { from { opacity: 0; transform: translateY(28px) scale(0.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
     .toast-anim { animation: toastIn 0.2s ease-out; }
     @keyframes toastIn { from { opacity: 0; transform: translate(-50%, 10px); } to { opacity: 1; transform: translate(-50%, 0); } }
+
+    .word-card {
+      background: rgba(255, 255, 255, 0.32) !important;
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
+      border: 1.5px solid rgba(255, 255, 255, 0.65) !important;
+      min-height: calc((100vh - 290px) / 2);
+      min-height: max(230px, calc((100vh - 290px) / 2));
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.14);
+    }
+    .word-card .card-top {
+      background: transparent !important;
+      flex: 1 1 auto;
+    }
+    .word-card .lang-row-btn {
+      background: rgba(255, 255, 255, 0.62) !important;
+      border-color: rgba(255, 255, 255, 0.85) !important;
+      color: #0f172a !important;
+      font-size: 14.5px !important;
+      line-height: 1.25 !important;
+      padding: 7px 10px !important;
+    }
+    .word-card .lang-row-btn.is-active {
+      background: rgba(14, 165, 233, 0.78) !important;
+      border-color: rgba(255, 255, 255, 0.95) !important;
+      color: #ffffff !important;
+    }
+    .emoji-art { font-size: 5rem !important; }
+    .text-shadow-soft { text-shadow: 0 1px 3px rgba(255, 255, 255, 0.9); }
   </style>
 </head>
 <body>
   <div class="app-shell" id="app">
     <!-- Header -->
-    <header class="sticky top-0 z-20 bg-white/90 backdrop-blur-md border-b border-sky-100 px-3.5 py-2.5 flex items-center justify-between gap-2">
+    <header class="sticky top-0 z-20 bg-white/55 backdrop-blur-md border-b border-white/60 px-3.5 py-2.5 flex items-center justify-between gap-2">
       <div class="flex items-center gap-2 min-w-0">
         <button id="iconPreviewBtn" type="button" class="shrink-0 w-12 h-12 rounded-2xl overflow-hidden shadow-md ring-2 ring-sky-200 hover:scale-105 transition" title="Иконка приложения">
           <img src="user_uploaded_files/ttl=63d/tool_generated/watermarked_img_8222182737175856726.jpg" alt="Learn with Malika" class="w-full h-full object-cover" />
@@ -134,7 +163,7 @@
 
         <!-- Count Row -->
         <div class="flex items-center justify-between mb-2 px-1">
-          <span id="wordsCountLabel" class="text-xs font-semibold text-slate-500"></span>
+          <span id="wordsCountLabel" class="text-xs font-bold text-slate-800 text-shadow-soft"></span>
           <button id="openAddWordBtn" type="button" class="text-xs font-bold text-sky-600 bg-sky-50 px-2.5 py-1 rounded-full border border-sky-100 active:scale-95 transition">
             + Своё слово
           </button>
@@ -340,7 +369,7 @@
     </main>
 
     <!-- Bottom Nav -->
-    <nav class="bottom-nav z-30 bg-white/95 backdrop-blur-md border-t border-sky-100 px-3 py-2 flex items-center justify-around shadow-lg">
+    <nav class="bottom-nav z-30 bg-white/60 backdrop-blur-md border-t border-white/60 px-3 py-2 flex items-center justify-around shadow-lg">
       <button type="button" data-tab="learn" class="nav-btn flex flex-col items-center gap-0.5 px-3 py-1 rounded-2xl transition">
         <span class="text-2xl leading-none">📚</span><span class="text-[10px] font-bold">Слова</span>
       </button>
@@ -370,7 +399,7 @@
         </div>
         <button id="modalArtBtn" type="button" class="w-full py-6 rounded-3xl flex flex-col items-center justify-center gap-2 mb-4 active:scale-95 transition">
           <span id="modalEmoji" class="emoji-art-lg"></span>
-          <span class="text-xs font-semibold text-slate-500">🔊 Нажми на картинку</span>
+          <span class="text-xs font-bold text-slate-800 text-shadow-soft">🔊 Нажми на картинку</span>
         </button>
         <div class="space-y-2.5 mb-4">
           <button id="modalSpeakUz" type="button" class="w-full flex items-center justify-between p-3.5 rounded-2xl bg-sky-50 border border-sky-200 active:scale-[0.98] transition">
@@ -608,7 +637,24 @@
     }
 
     function speakAllThree(w) {
-      speakWord(w, 'uz', () => setTimeout(() => speakWord(w, 'ru', () => setTimeout(() => speakWord(w, 'en'), 260)), 260));
+      if (!w) return;
+      playChime('tap');
+      if (!state.learnedIds.includes(w.id)) {
+        state.learnedIds.push(w.id);
+        saveJSON('til_learned_ids', state.learnedIds);
+      }
+      const rate = state.slowMode ? 0.68 : 0.96;
+      if (window.AndroidTTS && typeof window.AndroidTTS.speakAll === 'function') {
+        try {
+          document.querySelectorAll('.word-card').forEach(el => el.classList.toggle('speaking-pulse', el.dataset.wordId === w.id));
+          window.AndroidTTS.speakAll(String(w.uz), String(w.uc || w.uz), String(w.ru), String(w.en), rate);
+          setTimeout(() => {
+            document.querySelectorAll('.word-card.speaking-pulse').forEach(el => el.classList.remove('speaking-pulse'));
+          }, state.slowMode ? 3600 : 2500);
+          return;
+        } catch (e) {}
+      }
+      speakWord(w, 'uz', () => setTimeout(() => speakWord(w, 'ru', () => setTimeout(() => speakWord(w, 'en'), 300)), 300));
     }
 
     let toastTimer = null;
@@ -632,31 +678,31 @@
       const isFav = state.favorites.includes(w.id);
       const lm = LEVEL_META[w.lvl] || LEVEL_META.basic;
       const card = document.createElement('div');
-      card.className = 'word-card bg-white rounded-3xl p-2 shadow-sm border border-sky-100/90 flex flex-col justify-between';
+      card.className = 'word-card rounded-3xl p-2.5 flex flex-col justify-between';
       card.dataset.wordId = w.id;
 
       const top = document.createElement('button');
       top.type = 'button';
-      top.className = 'w-full rounded-2xl py-3.5 flex flex-col items-center justify-center relative active:scale-95 transition';
-      top.style.backgroundColor = w.bg || '#f8fafc';
+      top.className = 'card-top w-full rounded-2xl py-3 flex flex-col items-center justify-center relative active:scale-95 transition';
       top.innerHTML = `<span class="emoji-art">${w.e}</span>`;
-      top.addEventListener('click', () => speakWord(w, state.defaultLang));
+      // Tap picture = speak ALL 3 languages (UZ -> RU -> EN)
+      top.addEventListener('click', () => speakAllThree(w));
 
       const lvlDot = document.createElement('span');
-      lvlDot.className = 'absolute bottom-1 left-1.5 text-[9px] font-extrabold px-1.5 py-0.5 rounded-full bg-white/85 text-slate-600 shadow-sm';
+      lvlDot.className = 'absolute bottom-1 left-1 text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-white/75 text-slate-800 shadow-sm';
       lvlDot.textContent = lm.emoji + ' ' + lm.label;
       top.appendChild(lvlDot);
 
       const favBtn = document.createElement('button');
       favBtn.type = 'button';
-      favBtn.className = 'absolute top-1 right-1 w-8 h-8 rounded-full bg-white/90 flex items-center justify-center text-base shadow-sm';
+      favBtn.className = 'absolute top-1 right-1 w-8 h-8 rounded-full bg-white/75 flex items-center justify-center text-base shadow-sm';
       favBtn.textContent = isFav ? '⭐' : '☆';
       favBtn.addEventListener('click', e => { e.stopPropagation(); toggleFavorite(w.id); });
       top.appendChild(favBtn);
 
       const infoBtn = document.createElement('button');
       infoBtn.type = 'button';
-      infoBtn.className = 'absolute top-1 left-1 w-8 h-8 rounded-full bg-white/90 flex items-center justify-center text-sm font-bold text-slate-700 shadow-sm';
+      infoBtn.className = 'absolute top-1 left-1 w-8 h-8 rounded-full bg-white/75 flex items-center justify-center text-sm font-bold text-slate-800 shadow-sm';
       infoBtn.textContent = '↗';
       infoBtn.addEventListener('click', e => { e.stopPropagation(); openWordModal(w.id); });
       top.appendChild(infoBtn);
@@ -664,17 +710,17 @@
       card.appendChild(top);
 
       const btns = document.createElement('div');
-      btns.className = 'mt-1.5 space-y-1';
-      [['uz', '🇺🇿', w.uz, 'bg-sky-100 border-sky-300 text-sky-900'],
-       ['ru', '🇷🇺', w.ru, 'bg-rose-100 border-rose-300 text-rose-900'],
-       ['en', '🇬🇧', w.en, 'bg-indigo-100 border-indigo-300 text-indigo-900']
-      ].forEach(([lang, flag, txt, activeCls]) => {
+      btns.className = 'mt-2 space-y-1.5';
+      [['uz', '🇺🇿', w.uz],
+       ['ru', '🇷🇺', w.ru],
+       ['en', '🇬🇧', w.en]
+      ].forEach(([lang, flag, txt]) => {
         const b = document.createElement('button');
         b.type = 'button';
-        b.className = `w-full flex items-center justify-between px-2 py-1 rounded-xl text-left text-[11px] font-bold border transition active:scale-95 ${
-          state.defaultLang === lang ? activeCls : 'bg-slate-50 border-slate-100 text-slate-700'
+        b.className = `lang-row-btn w-full flex items-center justify-between rounded-2xl text-left font-extrabold border transition active:scale-95 ${
+          state.defaultLang === lang ? 'is-active' : ''
         }`;
-        b.innerHTML = `<span class="truncate pr-1">${flag} ${txt}</span><span class="shrink-0 opacity-80 text-sm">🔊</span>`;
+        b.innerHTML = `<span class="truncate pr-1">${flag} ${txt}</span><span class="shrink-0 text-sm">🔊</span>`;
         b.addEventListener('click', () => speakWord(w, lang));
         btns.appendChild(b);
       });
@@ -708,7 +754,7 @@
       document.querySelectorAll('.lvl-btn').forEach(btn => {
         const l = btn.dataset.level;
         const active = state.level === l;
-        let cls = 'bg-white border-sky-100 text-slate-700';
+        let cls = 'bg-white/65 border-white/80 text-slate-900';
         if (active) {
           if (l === 'all') cls = 'bg-slate-800 border-slate-800 text-white shadow-sm';
           else cls = LEVEL_META[l].active;
@@ -730,7 +776,7 @@
         btn.type = 'button';
         const active = state.category === cid;
         btn.className = `shrink-0 px-2.5 py-1.5 rounded-2xl text-[11px] font-bold border flex items-center gap-1 transition active:scale-95 ${
-          active ? 'bg-sky-500 border-sky-500 text-white shadow-sm' : 'bg-white border-sky-100 text-slate-700'
+          active ? 'bg-sky-500 border-sky-500 text-white shadow-sm' : 'bg-white/65 border-white/80 text-slate-900'
         }`;
         btn.textContent = `${icon} ${name} (${ccnt})`;
         btn.addEventListener('click', () => {
@@ -955,7 +1001,7 @@
     document.getElementById('modalCloseBtn').addEventListener('click', () => { document.getElementById('wordModal').classList.add('hidden'); try { window.speechSynthesis.cancel(); } catch {} });
     document.getElementById('wordModal').addEventListener('click', e => { if (e.target.id === 'wordModal') document.getElementById('wordModal').classList.add('hidden'); });
     const getCur = () => allWords().find(x => x.id === state.activeWordId);
-    document.getElementById('modalArtBtn').addEventListener('click', () => speakWord(getCur(), state.defaultLang));
+    document.getElementById('modalArtBtn').addEventListener('click', () => speakAllThree(getCur()));
     document.getElementById('modalSpeakUz').addEventListener('click', () => speakWord(getCur(), 'uz'));
     document.getElementById('modalSpeakRu').addEventListener('click', () => speakWord(getCur(), 'ru'));
     document.getElementById('modalSpeakEn').addEventListener('click', () => speakWord(getCur(), 'en'));
