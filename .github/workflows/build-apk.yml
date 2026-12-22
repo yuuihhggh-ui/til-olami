@@ -1,4 +1,4 @@
-name: Build Til Olami APK
+name: Build Learn with Malika APK
 
 on:
   push:
@@ -25,10 +25,10 @@ jobs:
           mkdir -p app/src/main/res/mipmap-xxhdpi
           mkdir -p app/src/main/res/mipmap-xxxhdpi
 
-      - name: Embed icon and resize mipmaps
+      - name: Embed icon, background and resize mipmaps
         run: |
           python3 -m pip install --quiet pillow
-          python3 -c "import base64; from PIL import Image; icon='watermarked_img_8222182737175856726.jpg'; h=open('til_olami_src.txt',encoding='utf-8').read(); b=base64.b64encode(open(icon,'rb').read()).decode(); open('app/src/main/assets/index.html','w',encoding='utf-8').write(h.replace('user_uploaded_files/ttl=63d/tool_generated/watermarked_img_8222182737175856726.jpg','data:image/jpeg;base64,'+b)); im=Image.open(icon).convert('RGBA'); [im.resize((s,s)).save(f'app/src/main/res/{f}/ic_launcher.png') or im.resize((s,s)).save(f'app/src/main/res/{f}/ic_launcher_round.png') for f,s in [('mipmap-mdpi',48),('mipmap-hdpi',72),('mipmap-xhdpi',96),('mipmap-xxhdpi',144),('mipmap-xxxhdpi',192)]]"
+          python3 -c "import base64; from PIL import Image; icon='watermarked_img_8222182737175856726.jpg'; bg='14212.jpg'; h=open('til_olami_src.txt',encoding='utf-8').read(); ib=base64.b64encode(open(icon,'rb').read()).decode(); bb=base64.b64encode(open(bg,'rb').read()).decode(); h=h.replace('user_uploaded_files/ttl=63d/tool_generated/watermarked_img_8222182737175856726.jpg','data:image/jpeg;base64,'+ib).replace('user_uploaded_files/ttl=63d/user_uploaded/14212.jpg','data:image/jpeg;base64,'+bb); open('app/src/main/assets/index.html','w',encoding='utf-8').write(h); im=Image.open(icon).convert('RGBA'); [im.resize((s,s)).save(f'app/src/main/res/{f}/ic_launcher.png') or im.resize((s,s)).save(f'app/src/main/res/{f}/ic_launcher_round.png') for f,s in [('mipmap-mdpi',48),('mipmap-hdpi',72),('mipmap-xhdpi',96),('mipmap-xxhdpi',144),('mipmap-xxxhdpi',192)]]"
 
       - name: Write gradle.properties
         run: |
@@ -55,7 +55,7 @@ jobs:
                   mavenCentral()
               }
           }
-          rootProject.name = "TilOlami"
+          rootProject.name = "LearnWithMalika"
           include ':app'
           EOF
 
@@ -82,8 +82,8 @@ jobs:
                   applicationId "com.tilolami.app"
                   minSdk 23
                   targetSdk 34
-                  versionCode 1
-                  versionName "1.0"
+                  versionCode 2
+                  versionName "2.0"
               }
 
               buildTypes {
@@ -103,12 +103,17 @@ jobs:
           }
           EOF
 
-      - name: Write AndroidManifest.xml
+      - name: Write AndroidManifest.xml with TTS queries
         run: |
           cat << 'EOF' > app/src/main/AndroidManifest.xml
           <?xml version="1.0" encoding="utf-8"?>
           <manifest xmlns:android="http://schemas.android.com/apk/res/android">
               <uses-permission android:name="android.permission.INTERNET" />
+              <queries>
+                  <intent>
+                      <action android:name="android.intent.action.TTS_SERVICE" />
+                  </intent>
+              </queries>
               <application
                   android:allowBackup="true"
                   android:icon="@mipmap/ic_launcher"
@@ -133,7 +138,7 @@ jobs:
         run: |
           cat << 'EOF' > app/src/main/res/values/strings.xml
           <resources>
-              <string name="app_name">Til Olami</string>
+              <string name="app_name">Learn with Malika</string>
           </resources>
           EOF
           cat << 'EOF' > app/src/main/res/layout/activity_main.xml
@@ -148,34 +153,82 @@ jobs:
           </FrameLayout>
           EOF
 
-      - name: Write MainActivity.java
+      - name: Write MainActivity.java with native Android TextToSpeech
         run: |
           cat << 'EOF' > app/src/main/java/com/tilolami/app/MainActivity.java
           package com.tilolami.app;
 
           import android.annotation.SuppressLint;
           import android.os.Bundle;
+          import android.speech.tts.TextToSpeech;
+          import android.webkit.JavascriptInterface;
           import android.webkit.WebSettings;
           import android.webkit.WebView;
           import android.webkit.WebViewClient;
           import androidx.appcompat.app.AppCompatActivity;
+          import java.util.Locale;
 
-          public class MainActivity extends AppCompatActivity {
+          public class MainActivity extends AppCompatActivity implements TextToSpeech.OnInitListener {
               private WebView webView;
+              private TextToSpeech tts;
+              private boolean ttsReady = false;
 
               @SuppressLint("SetJavaScriptEnabled")
               @Override
               protected void onCreate(Bundle savedInstanceState) {
                   super.onCreate(savedInstanceState);
                   setContentView(R.layout.activity_main);
+
+                  tts = new TextToSpeech(this, this);
                   webView = findViewById(R.id.webview);
                   WebSettings settings = webView.getSettings();
                   settings.setJavaScriptEnabled(true);
                   settings.setDomStorageEnabled(true);
                   settings.setAllowFileAccess(true);
                   settings.setMediaPlaybackRequiresUserGesture(false);
+
+                  webView.addJavascriptInterface(new TTSBridge(), "AndroidTTS");
                   webView.setWebViewClient(new WebViewClient());
                   webView.loadUrl("file:///android_asset/index.html");
+              }
+
+              @Override
+              public void onInit(int status) {
+                  if (status == TextToSpeech.SUCCESS) {
+                      ttsReady = true;
+                  }
+              }
+
+              public class TTSBridge {
+                  @JavascriptInterface
+                  public void speak(String primaryText, String fallbackText, String lang, float rate) {
+                      if (!ttsReady || tts == null) return;
+                      runOnUiThread(() -> {
+                          String toSpeak = primaryText;
+                          Locale locale = new Locale("ru", "RU");
+                          if ("en".equals(lang)) {
+                              locale = Locale.US;
+                          } else if ("uz".equals(lang)) {
+                              int res = tts.isLanguageAvailable(new Locale("uz", "UZ"));
+                              if (res >= TextToSpeech.LANG_AVAILABLE) {
+                                  locale = new Locale("uz", "UZ");
+                              } else {
+                                  locale = new Locale("ru", "RU");
+                                  toSpeak = (fallbackText != null && !fallbackText.isEmpty()) ? fallbackText : primaryText;
+                              }
+                          }
+                          tts.setLanguage(locale);
+                          tts.setSpeechRate(rate);
+                          tts.speak(toSpeak, TextToSpeech.QUEUE_FLUSH, null, "malika_tts");
+                      });
+                  }
+
+                  @JavascriptInterface
+                  public void stop() {
+                      if (tts != null) {
+                          runOnUiThread(() -> tts.stop());
+                      }
+                  }
               }
 
               @Override
@@ -186,6 +239,15 @@ jobs:
                       super.onBackPressed();
                   }
               }
+
+              @Override
+              protected void onDestroy() {
+                  if (tts != null) {
+                      tts.stop();
+                      tts.shutdown();
+                  }
+                  super.onDestroy();
+              }
           }
           EOF
 
@@ -194,8 +256,6 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: '17'
-
-
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
@@ -208,5 +268,5 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: Til-Olami-APK
+          name: Learn-with-Malika-APK
           path: app/build/outputs/apk/debug/app-debug.apk
