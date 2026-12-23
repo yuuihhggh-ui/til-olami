@@ -153,33 +153,59 @@ jobs:
           </FrameLayout>
           EOF
 
-      - name: Write MainActivity.java with native Android TextToSpeech
+      - name: Write MainActivity.java with sequential 3-language Android TextToSpeech
         run: |
           cat << 'EOF' > app/src/main/java/com/tilolami/app/MainActivity.java
           package com.tilolami.app;
 
           import android.annotation.SuppressLint;
+          import android.media.AudioAttributes;
+          import android.media.AudioManager;
           import android.os.Bundle;
+          import android.os.Handler;
+          import android.os.Looper;
           import android.speech.tts.TextToSpeech;
+          import android.speech.tts.UtteranceProgressListener;
           import android.webkit.JavascriptInterface;
           import android.webkit.WebSettings;
           import android.webkit.WebView;
           import android.webkit.WebViewClient;
+          import android.widget.Toast;
           import androidx.appcompat.app.AppCompatActivity;
+          import java.util.ArrayDeque;
           import java.util.Locale;
+          import java.util.Queue;
 
           public class MainActivity extends AppCompatActivity implements TextToSpeech.OnInitListener {
               private WebView webView;
               private TextToSpeech tts;
               private boolean ttsReady = false;
+              private final Handler mainHandler = new Handler(Looper.getMainLooper());
+              private final Queue<SpeechItem> queue = new ArrayDeque<>();
+
+              private static class SpeechItem {
+                  final String text;
+                  final String fallback;
+                  final String lang;
+                  final float rate;
+                  SpeechItem(String t, String f, String l, float r) {
+                      this.text = t; this.fallback = f; this.lang = l; this.rate = r;
+                  }
+              }
 
               @SuppressLint("SetJavaScriptEnabled")
               @Override
               protected void onCreate(Bundle savedInstanceState) {
                   super.onCreate(savedInstanceState);
+                  setVolumeControlStream(AudioManager.STREAM_MUSIC);
                   setContentView(R.layout.activity_main);
 
-                  tts = new TextToSpeech(this, this);
+                  try {
+                      tts = new TextToSpeech(getApplicationContext(), this, "com.google.android.tts");
+                  } catch (Exception e) {
+                      tts = new TextToSpeech(getApplicationContext(), this);
+                  }
+
                   webView = findViewById(R.id.webview);
                   WebSettings settings = webView.getSettings();
                   settings.setJavaScriptEnabled(true);
@@ -194,40 +220,88 @@ jobs:
 
               @Override
               public void onInit(int status) {
-                  if (status == TextToSpeech.SUCCESS) {
+                  if (status == TextToSpeech.SUCCESS && tts != null) {
                       ttsReady = true;
+                      AudioAttributes attrs = new AudioAttributes.Builder()
+                          .setUsage(AudioAttributes.USAGE_MEDIA)
+                          .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
+                          .build();
+                      tts.setAudioAttributes(attrs);
+                      tts.setOnUtteranceProgressListener(new UtteranceProgressListener() {
+                          @Override public void onStart(String id) {}
+                          @Override public void onError(String id) {
+                              mainHandler.postDelayed(() -> playNext(), 250);
+                          }
+                          @Override public void onDone(String id) {
+                              mainHandler.postDelayed(() -> playNext(), 300);
+                          }
+                      });
+                  } else {
+                      mainHandler.post(() ->
+                          Toast.makeText(this, "Включите синтез речи Google в настройках телефона", Toast.LENGTH_LONG).show()
+                      );
                   }
+              }
+
+              private void playNext() {
+                  if (!ttsReady || tts == null) return;
+                  SpeechItem item = queue.poll();
+                  if (item == null) return;
+                  String toSpeak = item.text;
+                  Locale locale = new Locale("ru", "RU");
+                  if ("en".equals(item.lang)) {
+                      int res = tts.isLanguageAvailable(Locale.US);
+                      locale = (res >= TextToSpeech.LANG_AVAILABLE) ? Locale.US : Locale.ENGLISH;
+                  } else if ("uz".equals(item.lang)) {
+                      int res = tts.isLanguageAvailable(new Locale("uz", "UZ"));
+                      if (res >= TextToSpeech.LANG_AVAILABLE) {
+                          locale = new Locale("uz", "UZ");
+                      } else {
+                          locale = new Locale("ru", "RU");
+                          toSpeak = (item.fallback != null && !item.fallback.isEmpty()) ? item.fallback : item.text;
+                      }
+                  } else {
+                      int res = tts.isLanguageAvailable(new Locale("ru", "RU"));
+                      if (res < TextToSpeech.LANG_AVAILABLE) {
+                          locale = Locale.getDefault();
+                      }
+                  }
+                  tts.setLanguage(locale);
+                  tts.setSpeechRate(item.rate);
+                  Bundle params = new Bundle();
+                  params.putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, 1.0f);
+                  tts.speak(toSpeak, TextToSpeech.QUEUE_FLUSH, params, "m_" + System.currentTimeMillis());
               }
 
               public class TTSBridge {
                   @JavascriptInterface
                   public void speak(String primaryText, String fallbackText, String lang, float rate) {
-                      if (!ttsReady || tts == null) return;
-                      runOnUiThread(() -> {
-                          String toSpeak = primaryText;
-                          Locale locale = new Locale("ru", "RU");
-                          if ("en".equals(lang)) {
-                              locale = Locale.US;
-                          } else if ("uz".equals(lang)) {
-                              int res = tts.isLanguageAvailable(new Locale("uz", "UZ"));
-                              if (res >= TextToSpeech.LANG_AVAILABLE) {
-                                  locale = new Locale("uz", "UZ");
-                              } else {
-                                  locale = new Locale("ru", "RU");
-                                  toSpeak = (fallbackText != null && !fallbackText.isEmpty()) ? fallbackText : primaryText;
-                              }
-                          }
-                          tts.setLanguage(locale);
-                          tts.setSpeechRate(rate);
-                          tts.speak(toSpeak, TextToSpeech.QUEUE_FLUSH, null, "malika_tts");
+                      mainHandler.post(() -> {
+                          queue.clear();
+                          if (tts != null) tts.stop();
+                          queue.add(new SpeechItem(primaryText, fallbackText, lang, rate));
+                          playNext();
+                      });
+                  }
+
+                  @JavascriptInterface
+                  public void speakAll(String uz, String uzCyrl, String ru, String en, float rate) {
+                      mainHandler.post(() -> {
+                          queue.clear();
+                          if (tts != null) tts.stop();
+                          queue.add(new SpeechItem(uz, uzCyrl, "uz", rate));
+                          queue.add(new SpeechItem(ru, ru, "ru", rate));
+                          queue.add(new SpeechItem(en, en, "en", rate));
+                          playNext();
                       });
                   }
 
                   @JavascriptInterface
                   public void stop() {
-                      if (tts != null) {
-                          runOnUiThread(() -> tts.stop());
-                      }
+                      mainHandler.post(() -> {
+                          queue.clear();
+                          if (tts != null) tts.stop();
+                      });
                   }
               }
 
